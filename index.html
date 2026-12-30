@@ -30,7 +30,7 @@ let ac,eng,engGain,master,muted=false;try{muted=localStorage.getItem('ps-mute')=
 function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);
  eng=ac.createOscillator();eng.type='sawtooth';eng.frequency.value=55;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=380;engGain=ac.createGain();engGain.gain.value=0;eng.connect(f);f.connect(engGain);engGain.connect(master);eng.start()}ac.resume()}catch(e){}}
 function tone(f,dur,type='square',vol=.12,delay=0,to=f){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur)}
-const SFX={coin(){tone(988,.08);tone(1319,.18,'square',.1,.07)},fuel(){tone(300,.35,'triangle',.25,0,900)},crash(){tone(220,.5,'sawtooth',.3,0,40);tone(90,.35,'square',.25,0,30)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'square',.12,i*.13))}};
+const SFX={coin(){tone(988,.08);tone(1319,.18,'square',.1,.07)},fuel(){tone(300,.35,'triangle',.25,0,900)},magnet(){tone(440,.18,'sine',.16,0,880)},crash(){tone(220,.5,'sawtooth',.3,0,40);tone(90,.35,'square',.25,0,30)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'square',.12,i*.13))}};
 function engine(){if(!ac)return;const v=Math.abs(car.vx);eng.frequency.setTargetAtTime(48+v*.17+(key.gas?18:0),ac.currentTime,.08);engGain.gain.setTargetAtTime(run&&!document.hidden?(key.gas?.11:.05):0,ac.currentTime,.06)}
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
 let W,H,S;function size(){const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;S=innerHeight>innerWidth?innerWidth/430:Math.min(innerHeight/400,innerWidth/520);W=innerWidth/S;H=innerHeight/S;x.setTransform(d*S,0,0,d*S,0,0)}
@@ -55,8 +55,8 @@ const CARS=[...LV,{car:'Truck',power:800,top:600},{car:'Trala',power:820,top:580
 const carIdx=()=>save.sel>=0?save.sel:level,PRICE=[0,400,600,900,1200,1500,2000,2500,3000,1800,2800,1000],UP=[200,400,600,900,1200];
 const ground=X=>{const r=Math.min(1,Math.max(0,(X-120)/700))*(1+Math.min(.45,X/30000));return (level===2&&X>500?-13*Math.exp(-((((X%300)-150)/24)**2)):0)+r*LV[level].rough*(75*Math.sin(X/260)+36*Math.sin(X/119+2)+9*Math.sin(X/47))};
 const slope=X=>Math.atan((ground(X+2)-ground(X-2))/4);
-const key={gas:0,brake:0};let car,coins,cans,fuel,score,run=false,nc,nf;
-function reset(){pops=[];car={x:100,y:-36,vx:0,vy:0,a:0,w:0,spin:0};coins=[];cans=[];fuel=100;score=0;nc=500;nf=1700}
+const key={gas:0,brake:0};let car,coins,cans,magnets,fuel,score,magnet=0,run=false,nc,nf,nm;
+function reset(){pops=[];car={x:100,y:-36,vx:0,vy:0,a:0,w:0,spin:0};coins=[];cans=[];magnets=[];fuel=100;score=0;magnet=0;nc=500;nf=1700;nm=2300}
 function local(px,py){const s=Math.sin(car.a),k=Math.cos(car.a);return{x:car.x+px*k-py*s,y:car.y+px*s+py*k}}
 function step(dt){
  let fx=0,fy=900,tq=0,touch=0;const gas=key.gas&&fuel>0;
@@ -89,10 +89,11 @@ function end(why){run=false;save.bank+=score;store();SFX.crash();const d=Math.fl
  $('t').textContent=why;$('m').textContent=`Level ${level+1} · Faasla ${d} m · Coins ${score}`;$('go').textContent='Dobara khelo';show()}
 function win(){run=false;save.bank+=score;store();SFX.win();const last=level===LV.length-1;unlocked=Math.max(unlocked,Math.min(LV.length-1,level+1));try{localStorage.setItem('ps-unlocked',unlocked)}catch(e){}level=last?0:level+1;
  $('t').textContent=last?'Mubarak! Sab levels paar!':`Level complete!`;$('m').textContent=last?`Coins ${score}. Level 1 se dobara khel sakte hain.`:`Agla: ${LV[level].name}, gaari ${CARS[carIdx()].car}`;$('go').textContent=last?'Level 1 khelo':'Agla level';show()}
-let pops=[];function pop(X,can){pops.push({x:X,y:ground(X)-34,can,t:performance.now()})}
+let pops=[];function pop(X,kind){pops.push({x:X,y:ground(X)-34,kind,t:performance.now()})}
 function drawPops(){const now=performance.now();pops=pops.filter(p=>now-p.t<900);
  for(const p of pops){const k=(now-p.t)/900,Y=p.y-120*(1-(1-k)**2);x.globalAlpha=k<.6?1:(1-k)/.4;
-  if(p.can){x.fillStyle='#d62828';x.fillRect(p.x-13,Y-15,26,30);x.fillRect(p.x-4,Y-21,14,7);text('FUEL FULL!',p.x-42,Y-30,18)}
+  if(p.kind==='fuel'){x.fillStyle='#d62828';x.fillRect(p.x-13,Y-15,26,30);x.fillRect(p.x-4,Y-21,14,7);text('FUEL FULL!',p.x-42,Y-30,18)}
+  else if(p.kind==='magnet'){text('MAGNET!',p.x-46,Y,18)}
   else{const w=Math.abs(Math.cos(k*14))*11+2;x.fillStyle='#b8860b';x.beginPath();x.ellipse(p.x,Y,w,13,0,0,7);x.fill();x.fillStyle='#ffd43b';x.beginPath();x.ellipse(p.x,Y,w*.7,10,0,0,7);x.fill();text('+5',p.x+14,Y,18)}
   x.globalAlpha=1}}
 function update(dt){
@@ -100,9 +101,13 @@ function update(dt){
  fuel-=dt*(key.gas?4.2:2);
  while(nc<car.x+1200){for(let i=0;i<5;i++)coins.push({x:nc+i*40});nc+=700}
  while(nf<car.x+1600){cans.push({x:nf});nf+=2100}
+ while(nm<car.x+1000){magnets.push({x:nm});nm+=2600}
  const near=(o,h)=>Math.hypot(o.x-car.x,ground(o.x)-h-car.y)<55;
- coins=coins.filter(o=>near(o,34)?(score+=5,pop(o.x,0),SFX.coin(),false):o.x>car.x-900);
- cans=cans.filter(o=>near(o,34)?(fuel=100,pop(o.x,1),SFX.fuel(),false):o.x>car.x-900);
+ magnet=Math.max(0,magnet-dt);
+ magnets=magnets.filter(o=>near(o,34)?(magnet=8,pop(o.x,'magnet'),SFX.magnet(),false):o.x>car.x-900);
+ if(magnet>0)for(const o of coins){const dx=car.x-o.x;if(Math.abs(dx)<420)o.x+=Math.sign(dx)*Math.min(Math.abs(dx),520*dt)}
+ coins=coins.filter(o=>near(o,34)?(score+=5,pop(o.x,'coin'),SFX.coin(),false):o.x>car.x-900);
+ cans=cans.filter(o=>near(o,34)?(fuel=100,pop(o.x,'fuel'),SFX.fuel(),false):o.x>car.x-900);
  const h=local(-4,-40);
  if(h.y+8>ground(h.x))end('Gaari ulat gayi!');
  else if((car.x-100)/20>=LV[level].goal)win();
@@ -273,6 +278,7 @@ function draw(){
  roadside(cx);
  for(const o of coins){const Y=ground(o.x)-34;circle(o.x,Y,11,'#b8860b');circle(o.x,Y,8,'#ffd43b')}
  for(const o of cans){const Y=ground(o.x)-34;x.fillStyle='#d62828';x.fillRect(o.x-13,Y-15,26,30);x.fillRect(o.x-4,Y-21,14,7);x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText('F',o.x-5,Y+6)}
+ for(const o of magnets){const Y=ground(o.x)-34;circle(o.x,Y,17,'#5b21b6');circle(o.x,Y,13,'#c084fc');x.textAlign='center';text('M',o.x,Y+6,16);x.textAlign='left'}
  const fx=100+LV[level].goal*20,fY=ground(fx);x.fillStyle='#333';x.fillRect(fx,fY-110,6,110);for(let i=0;i<6;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(fx+6+i*10,fY-110+j*10,10,10)}
  drawCar();
  drawPops();
@@ -280,6 +286,7 @@ function draw(){
  weather();
 
  text(`${Math.max(0,Math.floor((car.x-100)/20))} m`,16,34,24);text(`Coins ${score}`,16,62,18);text(`Level ${level+1}/${LV.length} · ${LV[level].name} · ${CARS[carIdx()].car} · ${LV[level].goal} m`,16,86,14);
+ if(magnet>0)text(`MAGNET ${magnet.toFixed(1)}s`,16,110,14);
  dial(H>W?W-152:W/2-55,H>W?60:H-52,Math.min(1,Math.abs(car.vx)/620),'SPEED','#fff');dial(H>W?W-55:W/2+55,H>W?60:H-52,Math.max(0,fuel)/100,'FUEL',fuel>30?'#80ed99':'#ff5d5d');
 }
 function dial(X,Y,v,label,col){circle(X,Y,44,'#c9ced6');circle(X,Y,38,'#22252e');
