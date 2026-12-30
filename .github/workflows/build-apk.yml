@@ -42,8 +42,8 @@ jobs:
                   applicationId 'com.pahadisafar.game'
                   minSdk 24
                   targetSdk 35
-                  versionCode 2
-                  versionName '1.1'
+                  versionCode 3
+                  versionName '1.2'
               }
           }
           END
@@ -118,3 +118,11 @@ jobs:
         with:
           name: PahadiSafar-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Play Store AAB build karo
+        run: gradle :app:bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PahadiSafar-PlayStore-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
