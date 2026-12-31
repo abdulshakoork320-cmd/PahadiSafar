@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220" role="img" aria-labelledby="title">
+  <title id="title">Pahadi Safar</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#173d68"/>
+      <stop offset="1" stop-color="#40b8e8"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe98b"/>
+      <stop offset="1" stop-color="#ff9d24"/>
+    </linearGradient>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#ff7258"/>
+      <stop offset="1" stop-color="#c82327"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#e4fbff"/>
+      <stop offset="1" stop-color="#52b9e8"/>
+    </linearGradient>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#a8e45c"/>
+      <stop offset="1" stop-color="#287c43"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-50%" width="160%" height="200%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="5"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="5" y="5" width="590" height="210" rx="34" fill="#121b35" stroke="#ffe18b" stroke-width="5"/>
+  <rect x="12" y="12" width="576" height="196" rx="28" fill="url(#sky)"/>
+  <circle cx="488" cy="51" r="24" fill="#ffe98b" opacity=".92"/>
+  <path d="M12 128 111 53l54 45 74-69 99 100v55H12Z" fill="#537a9b"/>
+  <path d="m215 73 24-44 25 32-19-9-9 13-9-6Z" fill="#f3f5e8"/>
+  <path d="m94 109 71-45 63 55 58-43 102 75v51H12v-51Z" fill="#3c9977"/>
+  <path d="M12 151q115-50 214 2t185-4q95-44 177 2v57H12Z" fill="url(#hill)"/>
+  <path d="M394 208q41-63 116-89l30 89Z" fill="#30394c"/>
+  <path d="M470 208q18-35 42-56l29 56Z" fill="#f8c763"/>
+  <path d="M414 208q23-29 48-44" fill="none" stroke="#fff1b1" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <g filter="url(#shadow)">
+    <ellipse cx="288" cy="174" rx="147" ry="17" fill="#172333" opacity=".52"/>
+    <path d="m137 129 28-13 142-3 72 14 29 18-3 27-16 7H151l-19-12Z" fill="url(#body)" stroke="#531d25" stroke-width="5" stroke-linejoin="round"/>
+    <path d="m307 113 72 14 29 18-3 27-16 7-83-9Z" fill="#a9232a" stroke="#531d25" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m221 117 28-48 84 1 32 59-62-14Z" fill="#f4a42c" stroke="#542a28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="m257 77-23 37 60-1V77Z" fill="url(#glass)" stroke="#542a28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M305 77v38l52 13-22-50Z" fill="#78d8f0" stroke="#542a28" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m166 126 36-4" stroke="#ffd889" stroke-width="5" stroke-linecap="round"/>
+    <path d="M302 121v33" stroke="#74272a" stroke-width="4"/>
+    <path d="m369 137 31 7 11 9-26-2Z" fill="#ffdf7b" stroke="#74312c" stroke-width="3"/>
+    <path d="m140 150 19-2v14l-20-2Z" fill="#fff1a0" stroke="#74312c" stroke-width="3"/>
+    <path d="m390 159 24 3-2 12-23-2Z" fill="#ffb02e" stroke="#74312c" stroke-width="3"/>
+    <path d="m214 132 47-3" stroke="#ffba72" stroke-width="4" stroke-linecap="round"/>
+    <g>
+      <circle cx="207" cy="170" r="27" fill="#202634" stroke="#101522" stroke-width="5"/>
+      <circle cx="207" cy="170" r="14" fill="#c6d6df" stroke="#586b7c" stroke-width="5"/>
+      <circle cx="207" cy="170" r="5" fill="#fff1a0"/>
+      <circle cx="359" cy="170" r="27" fill="#202634" stroke="#101522" stroke-width="5"/>
+      <circle cx="359" cy="170" r="14" fill="#c6d6df" stroke="#586b7c" stroke-width="5"/>
+      <circle cx="359" cy="170" r="5" fill="#fff1a0"/>
+    </g>
+  </g>
+  <text x="300" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="21" font-weight="900" letter-spacing="5" fill="#fff7d1" stroke="#23334a" stroke-width="2" paint-order="stroke">PAHADI SAFAR</text>
+</svg>
