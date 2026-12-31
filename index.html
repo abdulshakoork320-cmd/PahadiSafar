@@ -55,8 +55,8 @@ const CARS=[...LV,{car:'Truck',power:800,top:600},{car:'Trala',power:820,top:580
 const carIdx=()=>save.sel>=0?save.sel:level,PRICE=[0,400,600,900,1200,1500,2000,2500,3000,1800,2800,1000],UP=[200,400,600,900,1200];
 const ground=X=>{const r=Math.min(1,Math.max(0,(X-120)/700))*(1+Math.min(.45,X/30000));return (level===2&&X>500?-13*Math.exp(-((((X%300)-150)/24)**2)):0)+r*LV[level].rough*(75*Math.sin(X/260)+36*Math.sin(X/119+2)+9*Math.sin(X/47))};
 const slope=X=>Math.atan((ground(X+2)-ground(X-2))/4);
-const key={gas:0,brake:0};let car,coins,cans,magnets,fuel,score,magnet=0,run=false,nc,nf,nm;
-function reset(){pops=[];car={x:100,y:-36,vx:0,vy:0,a:0,w:0,spin:0};coins=[];cans=[];magnets=[];fuel=100;score=0;magnet=0;nc=500;nf=1700;nm=2300}
+const key={gas:0,brake:0};let car,coins,cans,magnets,fuel,score,magnet=0,run=false,paused=false,nc,nf,nm;
+function reset(){paused=false;pops=[];car={x:100,y:-36,vx:0,vy:0,a:0,w:0,spin:0};coins=[];cans=[];magnets=[];fuel=100;score=0;magnet=0;nc=500;nf=1700;nm=2300}
 function local(px,py){const s=Math.sin(car.a),k=Math.cos(car.a);return{x:car.x+px*k-py*s,y:car.y+px*s+py*k}}
 function step(dt){
  let fx=0,fy=900,tq=0,touch=0;const gas=key.gas&&fuel>0;
@@ -298,9 +298,18 @@ const map={ArrowRight:'gas',ArrowUp:'gas',ArrowLeft:'brake',ArrowDown:'brake'};
 for(const[t,v]of[['keydown',1],['keyup',0]])addEventListener(t,e=>{if(map[e.key]){key[map[e.key]]=v;e.preventDefault()}});
 function label(){$('s').textContent=muted?'🔇':'🔊'}label();
 $('s').onclick=()=>{muted=!muted;try{localStorage.setItem('ps-mute',muted?'1':'0')}catch(e){}audio();if(master)master.gain.value=muted?0:1;label();$('s').blur()};
+window.goBack=()=>{
+ if(!$('gar').hidden){$('back').click();return true}
+ if(run){
+  run=false;paused=true;key.gas=key.brake=0;
+  $('t').textContent='Game ruka hua hai';$('m').textContent=`Level ${level+1} · Coins ${score}`;
+  $('go').textContent='▶ Jari rakhein';show();return true
+ }
+ return false
+};
 addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 intro();
-$('go').onclick=()=>{audio();reset();run=true;$('over').style.display='none';$('go').blur()};
+$('go').onclick=()=>{audio();if(paused){paused=false;run=true}else{reset();run=true}$('over').style.display='none';$('go').blur()};
 reset();let last=0,acc=0;
 function loop(t){acc+=Math.min(.1,(t-last)/1000);last=t;while(acc>1/60){if(run)update(1/60);acc-=1/60}engine();draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

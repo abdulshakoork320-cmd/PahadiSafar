@@ -42,8 +42,8 @@ jobs:
                   applicationId 'com.pahadisafar.game'
                   minSdk 24
                   targetSdk 35
-                  versionCode 3
-                  versionName '1.2'
+                  versionCode 4
+                  versionName '1.3'
               }
           }
           END
@@ -94,6 +94,16 @@ jobs:
                   web.getSettings().setDomStorageEnabled(true);
                   setContentView(web);
                   web.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (web == null) {
+                      super.onBackPressed();
+                      return;
+                  }
+                  web.evaluateJavascript("window.goBack ? goBack() : false",
+                          handled -> { if (!"true".equals(handled)) finish(); });
               }
 
               @Override
